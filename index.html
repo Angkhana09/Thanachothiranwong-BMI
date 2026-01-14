@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minion BMI Cyber-Vision Ultra Max</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --minion-yellow: #fde047;
+            --neon-blue: #00f2ff;
+            --neon-purple: #9d00ff;
+            --bg-dark: #020617;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* --- Mega Alang-Karn Background --- */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .nebula {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(157, 0, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 242, 255, 0.15) 0%, transparent 50%);
+            z-index: 2;
+            pointer-events: none;
+            filter: blur(80px);
+            animation: nebulaShift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes nebulaShift {
+            from { transform: scale(1) translate(0, 0); }
+            to { transform: scale(1.2) translate(5%, 5%); }
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 0%, rgba(2, 6, 23, 0.8) 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* --- Content Container --- */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 480px;
+            perspective: 2000px;
+        }
+
+        .cyber-card {
+            background: rgba(13, 17, 23, 0.6);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(253, 224, 71, 0.3);
+            border-radius: 3rem;
+            padding: 2.5rem;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.9), 
+                        inset 0 0 40px rgba(0, 242, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out;
+        }
+
+        .digital-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* --- Minion Hologram --- */
+        .minion-host {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .minion-avatar {
+            width: 90px;
+            height: 110px;
+            background: var(--minion-yellow);
+            border-radius: 45px 45px 15px 15px;
+            margin: 0 auto;
+            position: relative;
+            border: 4px solid #000;
+            box-shadow: 0 0 30px rgba(253, 224, 71, 0.4);
+        }
+
+        .minion-goggle {
+            position: absolute;
+            top: 30px;
+            width: 100%;
+            height: 30px;
+            background: #1e293b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .minion-lens {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 50%;
+            border: 5px solid #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .minion-laser {
+            width: 6px;
+            height: 6px;
+            background: #ff0000;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000;
+        }
+
+        /* --- Scanning Animation --- */
+        .cyber-scanner {
+            position: absolute;
+            width: 150%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            box-shadow: 0 0 20px var(--neon-blue);
+            top: -10%;
+            left: -25%;
+            opacity: 0;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .scanning .cyber-scanner {
+            animation: scanLoop 1.5s ease-in-out infinite;
+        }
+
+        @keyframes scanLoop {
+            0% { top: -10%; opacity: 1; }
+            100% { top: 110%; opacity: 1; }
+        }
+
+        /* --- UI Elements --- */
+        .input-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .input-group:hover {
+            border-color: var(--minion-yellow);
+            box-shadow: 0 0 20px rgba(253, 224, 71, 0.1);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            background: var(--minion-yellow);
+            border-radius: 50%;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 0 15px var(--minion-yellow);
+            border: 3px solid #000;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(90deg, #fde047, #facc15);
+            color: #000;
+            font-weight: 900;
+            letter-spacing: 2px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-analyze:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(253, 224, 71, 0.4);
+        }
+
+        .result-hud {
+            border-radius: 1.5rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+    <div class="nebula"></div>
+    <div class="vignette"></div>
+
+    <div class="main-container px-4">
+        <div class="cyber-card" id="card">
+            <div class="cyber-scanner"></div>
+
+            <!-- Minion Hub -->
+            <div class="minion-host text-center">
+                <div class="minion-avatar" id="minion">
+                    <div class="minion-goggle">
+                        <div class="minion-lens">
+                            <div class="minion-laser" id="laser"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2 text-[9px] digital-font text-yellow-400 opacity-60 tracking-widest">MINION_DEEP_SCAN_X10</div>
+            </div>
+
+            <header class="text-center mb-6">
+                <h1 class="text-4xl font-black digital-font italic tracking-tighter">
+                    <span class="text-white">SPACE</span><span class="text-yellow-400">BMI</span>
+                </h1>
+                <div class="h-0.5 w-32 bg-gradient-to-r from-transparent via-yellow-400 to-transparent mx-auto mt-2"></div>
+            </header>
+
+            <div class="space-y-4">
+                <div class="input-group">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[9px] font-bold text-slate-400 tracking-[0.2em] uppercase">Height (CM)</span>
+                        <span id="hLabel" class="digital-font text-2xl text-yellow-400">170</span>
+                    </div>
+                    <input type="range" id="height" min="100" max="230" value="170">
+                </div>
+
+                <div class="input-group">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[9px] font-bold text-slate-400 tracking-[0.2em] uppercase">Weight (KG)</span>
+                        <span id="wLabel" class="digital-font text-2xl text-yellow-400">65</span>
+                    </div>
+                    <input type="range" id="weight" min="30" max="180" value="65">
+                </div>
+
+                <button onclick="runAnalysis()" class="btn-analyze w-full py-5 rounded-2xl flex items-center justify-center gap-3 shadow-xl">
+                    <span class="digital-font">INITIATE DEEP SCAN</span>
+                    <span class="animate-bounce">🍌</span>
+                </button>
+
+                <!-- HUD Results -->
+                <div id="hud" class="result-hud p-6 hidden opacity-0 transform translate-y-8 transition-all duration-1000">
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <p class="text-[8px] text-sky-400 digital-font mb-1 tracking-widest">BIOMETRIC_STATUS</p>
+                            <h2 id="bmiStatus" class="digital-font text-lg text-white">READY</h2>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[8px] text-sky-400 digital-font mb-1 tracking-widest">INDEX_SCORE</p>
+                            <h2 id="bmiValue" class="digital-font text-4xl text-yellow-400">00.0</h2>
+                        </div>
+                    </div>
+
+                    <div class="h-1.5 bg-white/5 rounded-full mb-4 overflow-hidden p-[1px]">
+                        <div id="gauge" class="h-full bg-yellow-400 transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+
+                    <p id="advice" class="text-[11px] text-slate-400 leading-relaxed italic border-t border-white/5 pt-4">
+                        Scanning biological markers...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Hyper-Space Background Animation ---
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        const STAR_COUNT = 400;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Star {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = (Math.random() - 0.5) * width * 2;
+                this.y = (Math.random() - 0.5) * height * 2;
+                this.z = Math.random() * width;
+                this.pz = this.z;
+                this.color = Math.random() > 0.5 ? '#fde047' : '#00f2ff';
+            }
+            update(speed) {
+                this.z -= speed;
+                if (this.z < 1) {
+                    this.reset();
+                    this.pz = this.z;
+                }
+            }
+            draw() {
+                const sx = (this.x / this.z) * (width / 2) + width / 2;
+                const sy = (this.y / this.z) * (height / 2) + height / 2;
+                
+                const r = (1 - this.z / width) * 2;
+                
+                const px = (this.x / this.pz) * (width / 2) + width / 2;
+                const py = (this.y / this.pz) * (height / 2) + height / 2;
+
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = r;
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(sx, sy);
+                ctx.stroke();
+                
+                this.pz = this.z;
+            }
+        }
+
+        for (let i = 0; i < STAR_COUNT; i++) stars.push(new Star());
+
+        let currentSpeed = 1;
+        function animate() {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+            
+            stars.forEach(star => {
+                star.update(currentSpeed);
+                star.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- Interaction Logic ---
+        const hIn = document.getElementById('height');
+        const wIn = document.getElementById('weight');
+        const hLabel = document.getElementById('hLabel');
+        const wLabel = document.getElementById('wLabel');
+        const laser = document.getElementById('laser');
+        const card = document.getElementById('card');
+
+        // Card Movement
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / width - 0.5) * 15;
+            const y = (e.clientY / height - 0.5) * -15;
+            card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+            
+            // Subtle laser eye tracking
+            laser.style.transform = `translate(${(e.clientX / width - 0.5) * 10}px, ${(e.clientY / height - 0.5) * 10}px)`;
+            
+            // Dynamic warp speed
+            currentSpeed = 1 + (Math.abs(x) + Math.abs(y)) * 0.5;
+        });
+
+        hIn.oninput = () => hLabel.innerText = hIn.value;
+        wIn.oninput = () => wLabel.innerText = wIn.value;
+
+        function runAnalysis() {
+            card.classList.add('scanning');
+            currentSpeed = 30; // Warp speed boost!
+            
+            // Screen Shake
+            card.animate([
+                { transform: 'translate(1px, 1px) rotate(0deg)' },
+                { transform: 'translate(-1px, -2px) rotate(-1deg)' },
+                { transform: 'translate(-3px, 0px) rotate(1deg)' },
+                { transform: 'translate(3px, 2px) rotate(0deg)' }
+            ], { duration: 100, iterations: 8 });
+
+            setTimeout(() => {
+                currentSpeed = 1;
+                const h = hIn.value / 100;
+                const w = wIn.value;
+                const bmi = (w / (h * h)).toFixed(1);
+                
+                const hud = document.getElementById('hud');
+                hud.classList.remove('hidden');
+                setTimeout(() => {
+                    hud.classList.add('opacity-100', 'translate-y-0');
+                }, 100);
+
+                document.getElementById('bmiValue').textContent = bmi;
+                
+                let status = "", advice = "", color = "#fde047", pct = (bmi / 40) * 100;
+
+                if (bmi < 18.5) {
+                    status = "ENERGY_CRITICAL";
+                    advice = ">> BELLO! เครื่องยนต์ขาดเชื้อเพลิง! เหล่ามินเนี่ยนกำลังเร่งส่ง 'ซุปเปอร์กล้วย' ไปด่วน!";
+                    color = "#60a5fa";
+                } else if (bmi <= 22.9) {
+                    status = "SYSTEM_PERFECT";
+                    advice = ">> BANANA! คุณคือมินเนี่ยนที่แข็งแกร่งที่สุดในจักรยาน! สุขภาพยอดเยี่ยม 100%!";
+                    color = "#4ade80";
+                } else if (bmi <= 24.9) {
+                    status = "MASS_WARNING";
+                    advice = ">> TULALILOO! ตรวจพบมวลสารส่วนเกินในเครื่องยนต์! เพลาๆ เรื่องกล้วยปิ้งบ้างนะเพื่อน!";
+                    color = "#fbbf24";
+                } else {
+                    status = "CORE_OVERLOAD";
+                    advice = ">> DANGER! ตัวกลมเกินขีดจำกัดวาร์ปแล้ว! รีบวางกล้วยทอดแล้วไปวิ่งรอบยานเดี๋ยวนี้!";
+                    color = "#f87171";
+                }
+
+                document.getElementById('bmiStatus').textContent = status;
+                document.getElementById('bmiStatus').style.color = color;
+                document.getElementById('advice').textContent = advice;
+                document.getElementById('gauge').style.width = Math.min(pct, 100) + "%";
+                document.getElementById('gauge').style.backgroundColor = color;
+                document.getElementById('gauge').style.boxShadow = `0 0 20px ${color}`;
+
+                card.classList.remove('scanning');
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
